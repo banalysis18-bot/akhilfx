@@ -1,0 +1,907 @@
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Akhil FX Explorer</title>
+<meta name="claude:search" content="Trading website for Gold and Forex learners in black and gold. Has live price tickers and a live economic calendar from TradingView, a risk calculator that gives lot size and risk:reward, SMC tools for liquidity, fair value gaps and order blocks, a trade journal with win rate, a TradingView chart and links to YouTube, Telegram and Instagram. Works in English, Hinglish and Hindi. Similar to a trading terminal landing page.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Noto+Sans+Devanagari:wght@400;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: sticky header + scrolling nav, hero with live TradingView chart, stats strip, then one band per tool. Dark black+gold is the default; light is an explicit toggle. */
+:root{
+  --bg:#0f0b1a; --surface:#171126; --surface2:#1f1833; --line:#2e2547;
+  --fg:#f7f4ff; --muted:#9b94b8;
+  --gold:#f0c24a; --gold-hi:#fbd964; --gold-text:#f6cf5a; --on-gold:#17120a;
+  --up:#3ecf8e; --down:#f06464; --warn:#e8a23b;
+  --glow:rgba(212,165,55,.14);
+  --f-head:"Space Grotesk","Noto Sans Devanagari",system-ui,sans-serif;
+  --f-body:"Inter","Noto Sans Devanagari",system-ui,sans-serif;
+  --f-num:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#fbf9f3; --surface:#ffffff; --surface2:#f3efe3; --line:#e4dfce;
+  --fg:#17150f; --muted:#6a6556;
+  --gold:#d4a537; --gold-hi:#b98a14; --gold-text:#85610a; --on-gold:#17120a;
+  --up:#10824f; --down:#c93636; --warn:#a96a0c;
+  --glow:rgba(212,165,55,.18);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.55;padding-block:0 24px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+h1,h2,h3{font-family:var(--f-head);margin:0;text-wrap:balance;line-height:1.15}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px}
+.wrap{max-width:1160px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.num{font-family:var(--f-num);font-variant-numeric:tabular-nums}
+.up{color:var(--up)} .down{color:var(--down)}
+
+/* header */
+header.site{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:10px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;min-width:0}
+.brand svg{width:34px;height:34px;flex:none}
+.brand b{font-family:var(--f-head);font-size:18px;letter-spacing:-.01em;white-space:nowrap}
+.brand b i{font-style:normal;color:var(--gold-text)}
+.ctl{display:flex;align-items:center;gap:8px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:transparent;padding:7px 11px;cursor:pointer;font-size:13px;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--gold);color:var(--on-gold);font-weight:600}
+.iconbtn{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--surface);cursor:pointer;display:grid;place-items:center}
+.iconbtn svg{width:18px;height:18px}
+nav.menu{display:flex;gap:4px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}
+nav.menu::-webkit-scrollbar{display:none}
+nav.menu a{white-space:nowrap;text-decoration:none;padding:6px 12px;border-radius:8px;color:var(--muted);font-size:14px}
+nav.menu a:hover{color:var(--fg);background:var(--surface2)}
+
+/* hero */
+.hero{background:radial-gradient(900px 380px at 85% -10%,var(--glow),transparent 70%)}
+.hero-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:32px;align-items:center;padding-block:48px 36px}
+.kicker{font-family:var(--f-num);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-text)}
+.hero h1{font-size:clamp(34px,6vw,60px);letter-spacing:-.02em;margin-block:10px 14px}
+.hero h1 span{color:var(--gold-text)}
+.tagline{font-family:var(--f-head);font-size:clamp(16px,2.2vw,20px);font-weight:500;margin:0 0 10px}
+.hero p.sub{color:var(--muted);max-width:52ch;margin:0 0 22px}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:10px;text-decoration:none;font-weight:600;font-size:14px;border:1px solid var(--line);background:var(--surface);cursor:pointer}
+.btn.gold{background:linear-gradient(180deg,var(--gold-hi),var(--gold));color:var(--on-gold);border-color:transparent}
+.btn:hover{filter:brightness(1.07)}
+.herochart{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;min-width:0}
+.herochart .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;flex-wrap:wrap}
+.herochart canvas{display:block;width:100%;height:290px}
+.badge{display:inline-block;font-family:var(--f-num);font-size:11px;letter-spacing:.08em;padding:2px 8px;border-radius:6px;border:1px solid var(--gold);color:var(--gold-text)}
+.statusbar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-block:14px 4px;font-size:12px;color:var(--muted)}
+.intro{display:flex;justify-content:space-between;align-items:center;gap:14px 24px;flex-wrap:wrap;padding-block:10px 18px}
+.intro .tagline{margin:4px 0 0;font-size:clamp(18px,3vw,26px);letter-spacing:-.01em}
+.tvticker{margin-bottom:14px;min-height:112px}
+.pstrip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.pc{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-width:0}
+.pc.first{border-color:var(--gold)}
+.pc .sy{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.pc .sy b{font-family:var(--f-head);font-size:15px}
+.pc .sy small{color:var(--muted);font-size:11px;letter-spacing:.08em}
+.pc .px{font-family:var(--f-num);font-size:clamp(20px,3.2vw,28px);margin:4px 0 2px;overflow-wrap:anywhere}
+.pc .chg{font-family:var(--f-num);font-size:13px}
+.pc svg{width:100%;height:26px;display:block;margin-top:6px}
+.news{margin-bottom:14px;padding:22px}
+.nhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.ipill{font-family:var(--f-num);font-size:11px;letter-spacing:.12em;padding:4px 10px;border-radius:6px;border:1px solid var(--down);color:var(--down);text-transform:uppercase}
+.ntitle{font-size:clamp(26px,4.4vw,40px);margin:10px 0 4px;letter-spacing:-.02em}
+.nmeta{color:var(--muted);margin-bottom:12px}
+.cd{display:flex;align-items:flex-start;justify-content:center;gap:clamp(6px,2vw,16px);margin:14px 0 20px}
+.cd div{text-align:center;min-width:0}
+.cd b{display:block;font-family:var(--f-num);font-weight:500;font-size:clamp(38px,9vw,64px);line-height:1;color:var(--gold-text)}
+.cd small{display:block;margin-top:6px;font-size:11px;letter-spacing:.14em;color:var(--muted)}
+.cd i{font-style:normal;font-family:var(--f-num);font-size:clamp(26px,6vw,44px);line-height:1;color:var(--muted);opacity:.6}
+.fcbox{background:var(--surface2);border-radius:12px;padding:12px 16px;margin-bottom:12px;max-width:420px}
+.fcbox>b{font-family:var(--f-head);font-size:16px}
+.fcrow{display:flex;gap:28px;margin-top:6px}
+.fcrow small{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.fcrow strong{font-size:22px}
+.scen{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sc{display:flex;gap:12px;align-items:center;border-radius:12px;padding:12px 14px;border:1px solid;min-width:0}
+.sc b{display:block;font-family:var(--f-head);font-size:16px}
+.sc small{color:var(--muted);font-size:13px}
+.sc.dn{border-color:color-mix(in srgb,var(--down) 55%,transparent);background:color-mix(in srgb,var(--down) 10%,transparent)}
+.sc.upc{border-color:color-mix(in srgb,var(--up) 55%,transparent);background:color-mix(in srgb,var(--up) 10%,transparent)}
+.sc.dn .ar{color:var(--down)} .sc.upc .ar{color:var(--up)}
+.stats{margin-top:18px;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line)}
+.stat{padding:18px 16px 20px 0;min-width:0}
+.stat small{display:block;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+.stat strong{display:block;font-family:var(--f-num);font-size:22px;margin-top:4px;overflow-wrap:anywhere}
+
+/* sections */
+section.sec{padding-block:56px;border-top:1px solid var(--line)}
+.sechead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 24px;margin-bottom:24px}
+.sechead h2{font-size:clamp(24px,3.4vw,34px);letter-spacing:-.01em}
+.sechead p{margin:6px 0 0;color:var(--muted);max-width:62ch}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+.card h3{font-size:16px;margin-bottom:12px}
+.grid{display:grid;gap:14px}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g2{grid-template-columns:repeat(2,1fr)}
+label.f{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted);letter-spacing:.02em;min-width:0}
+input,select,textarea{background:var(--surface2);border:1px solid var(--line);border-radius:9px;padding:9px 10px;color:var(--fg);width:100%;min-width:0}
+input:focus,select:focus,textarea:focus{border-color:var(--gold)}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--gold)}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+
+/* dashboard */
+.tick{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.tick .card{padding:14px 16px}
+.tick .sym{display:flex;justify-content:space-between;color:var(--muted);font-size:13px}
+.tick .px{font-family:var(--f-num);font-size:24px;margin:2px 0}
+.tick .chg{font-family:var(--f-num);font-size:13px}
+.tick svg{width:100%;height:30px;display:block;margin-top:6px}
+.tl{margin-top:6px}
+.tlrow{display:grid;grid-template-columns:104px 1fr;gap:12px;align-items:center;margin-bottom:12px}
+.tlrow .nm{font-weight:600;font-size:14px}
+.tlrow .nm small{display:block;font-family:var(--f-num);font-size:11px;color:var(--muted);font-weight:500}
+.track{position:relative;height:22px;background:var(--surface2);border-radius:6px;overflow:hidden}
+.track i{position:absolute;top:0;bottom:0;border-radius:3px}
+.track .s{background:color-mix(in srgb,var(--gold) 28%,transparent)}
+.track .k{background:var(--gold);top:6px;bottom:6px}
+.track .now{position:absolute;top:0;bottom:0;width:2px;background:var(--fg)}
+.axis{display:grid;grid-template-columns:104px 1fr;gap:12px}
+.axis div{position:relative;height:16px;font-family:var(--f-num);font-size:10px;color:var(--muted)}
+.axis span{position:absolute;transform:translateX(-50%)}
+.pill{font-size:11px;padding:1px 8px;border-radius:999px;margin-left:6px;font-weight:600}
+.pill.on{background:var(--up);color:#06150e}
+.pill.off{background:var(--surface2);color:var(--muted)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:10px}
+.legend b{display:inline-block;width:12px;height:8px;border-radius:2px;margin-right:6px;vertical-align:middle}
+
+/* risk */
+.risk{display:grid;grid-template-columns:1.1fr .9fr;gap:14px}
+.out{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.out div{background:var(--surface2);border-radius:10px;padding:12px;min-width:0}
+.out small{display:block;color:var(--muted);font-size:12px}
+.out strong{display:block;font-family:var(--f-num);font-size:22px;overflow-wrap:anywhere}
+.out .big strong{font-size:34px;color:var(--gold-text)}
+.out .wide{grid-column:1/-1}
+.rrbar{display:flex;height:12px;border-radius:6px;overflow:hidden;margin-top:8px}
+.rrbar i{display:block}
+.msg{font-size:13px;color:var(--warn);min-height:20px;margin:8px 0 0}
+.hint{font-size:12px;color:var(--muted);margin:0 0 12px}
+
+/* smc */
+.res{display:grid;gap:6px;margin-top:12px;font-size:13px}
+.res div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line);padding-bottom:5px}
+.res b{font-family:var(--f-num);font-weight:500;color:var(--gold-text);text-align:right;overflow-wrap:anywhere}
+.mini{display:flex;gap:6px;margin-bottom:10px}
+.mini button{flex:1;border:1px solid var(--line);background:var(--surface2);border-radius:8px;padding:6px;cursor:pointer;font-size:13px;color:var(--muted)}
+.mini button[aria-pressed="true"]{border-color:var(--gold);color:var(--gold-text);font-weight:600}
+.ck{display:flex;gap:10px;align-items:flex-start;padding:7px 0;font-size:14px;cursor:pointer}
+.score{font-family:var(--f-num);color:var(--gold-text);margin-top:6px}
+textarea{resize:vertical;min-height:70px;margin-top:8px}
+
+/* tables */
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:620px;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td.wrapt{white-space:normal;min-width:180px}
+th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;background:var(--surface2)}
+tr:last-child td{border-bottom:0}
+.imp{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.imp.high{background:var(--down)} .imp.medium{background:var(--warn)} .imp.low{background:var(--muted)}
+.filters{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.filters select{width:auto}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+.jstats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.jstats .card{padding:14px}
+.jstats small{color:var(--muted);font-size:12px}
+.jstats strong{display:block;font-family:var(--f-num);font-size:24px}
+.link{background:none;border:0;color:var(--muted);cursor:pointer;text-decoration:underline;font-size:13px;padding:0}
+.rowact{display:flex;gap:16px;margin-top:12px;flex-wrap:wrap;align-items:center}
+
+/* charts */
+.chartcard canvas{display:block;width:100%;height:380px;touch-action:pan-y}
+#tvBox{height:540px;width:100%}
+.readout{font-family:var(--f-num);font-size:12px;color:var(--muted);min-height:18px;margin-top:8px;overflow-wrap:anywhere}
+
+/* channels, contact */
+.chan{display:flex;flex-direction:column;gap:10px;text-decoration:none}
+.chan h3{font-size:19px;margin:0}
+.chan p{margin:0;color:var(--muted)}
+.chan .go{color:var(--gold-text);font-weight:600;font-size:14px}
+.chan:hover{border-color:var(--gold)}
+.soc{display:flex;gap:12px;align-items:center;text-decoration:none}
+.soc svg{width:26px;height:26px;flex:none;color:var(--gold-text)}
+.soc b{display:block}
+.soc small{color:var(--muted);overflow-wrap:anywhere}
+.soc:hover{border-color:var(--gold)}
+footer{border-top:1px solid var(--line);padding-block:28px;color:var(--muted);font-size:13px}
+footer p{margin:0 0 6px}
+
+@media (max-width:860px){
+  .hero-grid{grid-template-columns:1fr;padding-block:32px 24px}
+  .risk{grid-template-columns:1fr}
+  .g3,.tick{grid-template-columns:1fr 1fr}
+  .stats,.jstats{grid-template-columns:1fr 1fr}
+}
+@media (max-width:560px){
+  .scen{grid-template-columns:1fr}
+  .pstrip{grid-template-columns:repeat(3,minmax(148px,1fr));overflow-x:auto;padding-bottom:4px}
+  .news{padding:16px}
+  .g3,.g2,.tick{grid-template-columns:1fr}
+  .tlrow,.axis{grid-template-columns:78px 1fr}
+  .brand b{font-size:16px}
+  .herochart canvas{height:230px}
+  .chartcard canvas{height:300px}
+  #tvBox{height:480px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.news{background:linear-gradient(135deg,var(--surface),var(--surface2));border-left:4px solid var(--gold);border-radius:16px;box-shadow:0 0 40px var(--glow)}
+.hi-row td{background:color-mix(in srgb,var(--down) 9%,transparent)}.hi-row td:first-child{box-shadow:inset 3px 0 var(--down)}
+.nx td{background:color-mix(in srgb,var(--gold) 18%,transparent);font-weight:600}
+.owner{display:grid;grid-template-columns:200px 1fr;gap:24px;align-items:center}
+.owner img{width:100%;border-radius:16px;border:1px solid var(--gold);display:block}
+.owner h2{font-size:28px}.owner p{color:var(--muted);margin:6px 0 14px}
+#hmBox{height:480px}
+@media(max-width:560px){.owner{grid-template-columns:1fr}.owner img{max-width:220px}#hmBox{height:420px}}
+</style>
+
+<header class="site">
+  <div class="wrap">
+    <div class="bar">
+      <a class="brand" href="#top" aria-label="Akhil FX Explorer">
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--gold-hi)"/><stop offset="1" style="stop-color:var(--gold)"/></linearGradient></defs>
+          <path d="M24 3 45 43H34.2L24 22.6 13.8 43H3Z" fill="url(#lg)"/>
+          <path d="M16 35.5h16" stroke="var(--bg)" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M18 31l5-5 3 3 6-7" fill="none" stroke="var(--bg)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <b>Akhil FX <i>Explorer</i></b>
+      </a>
+      <div class="ctl">
+        <div class="seg" role="group" aria-label="Language">
+          <button type="button" data-lang="en" aria-pressed="true">EN</button>
+          <button type="button" data-lang="hn" aria-pressed="false">HN</button>
+          <button type="button" data-lang="hi" aria-pressed="false">हि</button>
+        </div>
+        <button type="button" class="iconbtn" id="themeBtn" aria-label="Light or dark theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16Z" fill="currentColor"/></svg>
+        </button>
+      </div>
+    </div>
+    <nav class="menu" aria-label="Sections">
+      <a href="#desk" data-i="nav_dash"></a>
+      <a href="#risk" data-i="nav_risk"></a>
+      <a href="#smc" data-i="nav_smc"></a>
+      <a href="#calendar" data-i="nav_cal"></a>
+      <a href="#journal" data-i="nav_journal"></a>
+      <a href="#livechart" data-i="nav_charts"></a>
+      <a href="#heatmap">Heatmap</a>
+      <a href="#community">Community</a>
+      <a href="#owner">Owner</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="hero">
+    <div class="wrap" id="desk">
+      <div class="statusbar">
+        <span class="num" id="deskClock"></span>
+      </div>
+      <div class="intro">
+        <div>
+          <div class="kicker">Gold · Forex · SMC · Trading Tools</div>
+          <p class="tagline">Trade Smart. Manage Risk. Master the Market.</p>
+        </div>
+        <div class="btns">
+          <a class="btn gold" href="#risk" data-i="cta1"></a>
+          <a class="btn" href="https://youtube.com/@akhilfxexplorer" target="_blank" rel="noopener" data-i="cta2"></a>
+        </div>
+      </div>
+
+      <div class="tvticker" id="priceStrip"></div>
+      <div class="card news" id="newsCard" hidden>
+        <div class="nhead"><span class="kicker">Next news</span><span class="ipill" id="nwImp">High impact</span></div>
+        <h2 class="ntitle" id="nwTitle"></h2><div class="nmeta" id="nwWhen"></div>
+        <div class="cd"><div><b id="nwD">00</b><small>DAYS</small></div><i>:</i><div><b id="nwH">00</b><small>HRS</small></div><i>:</i><div><b id="nwM">00</b><small>MIN</small></div><i>:</i><div><b id="nwS">00</b><small>SEC</small></div></div>
+        <div class="fcbox"><b id="nwName"></b><div class="fcrow"><div><small>Forecast</small><strong class="num" id="nwFc">–</strong></div><div><small>Previous</small><strong class="num" id="nwPv">–</strong></div></div></div>
+        <div class="scen" id="nwScen"><div class="sc dn"><span class="ar">▼</span><div><b id="scHi"></b><small>Dollar up → Gold down</small></div></div><div class="sc upc"><span class="ar">▲</span><div><b id="scLo"></b><small>Dollar down → Gold up</small></div></div></div>
+        <p class="hint" id="nwSrc" style="margin:12px 0 0"></p>
+      </div>
+
+      
+      <div class="card" id="livechart" style="padding:12px">
+        <div class="filters" style="margin-bottom:10px;justify-content:space-between">
+          <div class="seg" id="tvSym" role="group" aria-label="Market">
+            <button type="button" data-v="OANDA:XAUUSD" aria-pressed="true">XAUUSD</button>
+            <button type="button" data-v="BITSTAMP:BTCUSD" aria-pressed="false">BTCUSD</button>
+            <button type="button" data-v="OANDA:NAS100USD" aria-pressed="false">NAS100</button>
+          </div>
+          <div class="seg" id="tvTf" role="group" aria-label="Timeframe">
+            <button type="button" data-v="1" aria-pressed="false">1m</button>
+            <button type="button" data-v="5" aria-pressed="false">5m</button>
+            <button type="button" data-v="15" aria-pressed="true">15m</button>
+            <button type="button" data-v="60" aria-pressed="false">1H</button>
+          </div>
+        </div>
+        <div id="tvBox"></div>
+        <p class="hint" style="margin:10px 0 0" data-i="ch_sub"></p>
+      </div>
+      <div class="card" id="demoChart" hidden style="margin-top:14px"><p class="msg" data-i="ch_fail"></p><a class="btn gold" href="https://www.tradingview.com/chart/?symbol=OANDA%3AXAUUSD" target="_blank" rel="noopener" data-i="ch_open"></a></div>
+
+      <div class="stats">
+        <div class="stat"><small data-i="stat_win"></small><strong id="stWin">–</strong></div>
+        <div class="stat"><small data-i="stat_trades"></small><strong id="stTrades">0</strong></div>
+        <div class="stat"><small data-i="stat_sess"></small><strong id="stSess">–</strong></div>
+        <div class="stat"><small data-i="stat_net"></small><strong id="stNet">–</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <section class="sec" id="dashboard"><div class="wrap">
+    <div class="sechead">
+      <div><h2 data-i="dash_title"></h2><p data-i="dash_sub"></p></div>
+    </div>
+    <div class="card">
+      <h3><span data-i="sess_title"></span> <span class="num" id="istClock" style="color:var(--muted);font-size:13px;margin-left:8px"></span></h3>
+      <div class="tl" id="timeline"></div>
+      <div class="axis"><span></span><div id="axisTicks"></div></div>
+      <div class="legend"><span><b style="background:color-mix(in srgb,var(--gold) 28%,transparent)"></b><span data-i="lg_sess"></span></span><span><b style="background:var(--gold)"></b><span data-i="lg_kz"></span></span><span><b style="background:var(--fg);width:3px"></b><span data-i="lg_now"></span></span></div>
+      <p class="hint" style="margin-top:10px" data-i="sess_note"></p>
+    </div>
+  </div></section>
+
+  <section class="sec" id="risk"><div class="wrap">
+    <div class="sechead"><div><h2 data-i="risk_title"></h2><p data-i="risk_sub"></p></div></div>
+    <div class="risk">
+      <div class="card">
+        <div class="fields">
+          <label class="f"><span data-i="f_market"></span>
+            <select id="rMarket"><option>XAUUSD</option><option>EURUSD</option><option>GBPUSD</option><option>USDJPY</option><option>BTCUSD</option><option>NAS100</option></select></label>
+          <label class="f"><span data-i="f_balance"></span><input id="rBal" type="number" min="0" step="any" inputmode="decimal"></label>
+          <label class="f"><span data-i="f_risk"></span><input id="rPct" type="number" min="0" step="any" inputmode="decimal"></label>
+          <label class="f"><span data-i="f_entry"></span><input id="rEntry" type="number" step="any" inputmode="decimal"></label>
+          <label class="f"><span data-i="f_stop"></span><input id="rStop" type="number" step="any" inputmode="decimal"></label>
+          <label class="f"><span data-i="f_target"></span><input id="rTarget" type="number" step="any" inputmode="decimal"></label>
+        </div>
+        <h3 style="margin-top:20px" data-i="spec_title"></h3>
+        <p class="hint" data-i="spec_hint"></p>
+        <div class="fields">
+          <label class="f"><span data-i="spec_contract"></span><input id="rContract" type="number" min="0" step="any" inputmode="decimal"></label>
+          <label class="f"><span data-i="spec_rate"></span><input id="rRate" type="number" min="0" step="any" inputmode="decimal"></label>
+          <label class="f"><span data-i="spec_step"></span><input id="rStep" type="number" min="0" step="any" inputmode="decimal"></label>
+          <label class="f"><span data-i="spec_min"></span><input id="rMin" type="number" min="0" step="any" inputmode="decimal"></label>
+        </div>
+      </div>
+      <div class="card">
+        <div class="out">
+          <div class="big wide"><small data-i="out_lot"></small><strong id="oLot">–</strong></div>
+          <div><small data-i="out_risk"></small><strong id="oRisk">–</strong></div>
+          <div><small data-i="out_profit"></small><strong id="oProfit">–</strong></div>
+          <div><small data-i="out_rr"></small><strong id="oRR">–</strong></div>
+          <div><small data-i="out_dir"></small><strong id="oDir">–</strong></div>
+        </div>
+        <div class="rrbar" aria-hidden="true"><i id="rrL" style="background:var(--down);flex:1"></i><i id="rrR" style="background:var(--up);flex:2"></i></div>
+        <p class="msg" id="rMsg" role="status"></p>
+        <p class="hint" data-i="note_round"></p>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="sec" id="smc"><div class="wrap">
+    <div class="sechead"><div><h2 data-i="smc_title"></h2><p data-i="smc_sub"></p></div></div>
+    <div class="grid g3">
+      <div class="card">
+        <h3 data-i="liq_title"></h3>
+        <div class="grid" style="gap:10px">
+          <label class="f"><span data-i="liq_high"></span><input id="lHigh" type="number" step="any" inputmode="decimal"></label>
+          <label class="f"><span data-i="liq_low"></span><input id="lLow" type="number" step="any" inputmode="decimal"></label>
+          <label class="f"><span data-i="liq_buf"></span><input id="lBuf" type="number" step="any" inputmode="decimal"></label>
+        </div>
+        <div class="res" id="lRes"></div>
+      </div>
+      <div class="card">
+        <h3 data-i="fvg_title"></h3>
+        <div class="mini" id="fvgDir"><button type="button" data-v="bull" aria-pressed="true" data-i="bull"></button><button type="button" data-v="bear" aria-pressed="false" data-i="bear"></button></div>
+        <div class="grid" style="gap:10px">
+          <label class="f"><span data-i="fvg_a"></span><input id="fA" type="number" step="any" inputmode="decimal"></label>
+          <label class="f"><span data-i="fvg_b"></span><input id="fB" type="number" step="any" inputmode="decimal"></label>
+        </div>
+        <div class="res" id="fRes"></div>
+      </div>
+      <div class="card">
+        <h3 data-i="ob_title"></h3>
+        <div class="mini" id="obDir"><button type="button" data-v="bull" aria-pressed="true" data-i="bull"></button><button type="button" data-v="bear" aria-pressed="false" data-i="bear"></button></div>
+        <div class="grid" style="gap:10px">
+          <label class="f"><span data-i="ob_high"></span><input id="oHigh" type="number" step="any" inputmode="decimal"></label>
+          <label class="f"><span data-i="ob_low"></span><input id="oLow" type="number" step="any" inputmode="decimal"></label>
+        </div>
+        <div class="res" id="oRes"></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h3 data-i="plan_title"></h3>
+      <div class="grid g2" style="gap:0 24px" id="checks"></div>
+      <div style="display:flex;gap:8px;margin-top:10px"><input id="ckNew" type="text" maxlength="120" data-iph="ck_ph" aria-label="New step" style="flex:1"><button class="btn gold" type="button" id="ckAdd" data-i="ck_add"></button></div>
+      <div class="score" id="planScore"></div>
+      <textarea id="planNote" data-iph="plan_ph" aria-label="Session notes"></textarea>
+    </div>
+  </div></section>
+
+  <section class="sec" id="calendar"><div class="wrap">
+    <div class="sechead"><div><h2 data-i="cal_title"></h2><p>Forex Factory calendar. All times in IST. High-impact events are highlighted in red, the next one in gold.</p></div><span class="badge">LIVE</span></div>
+    <div class="filters"><select id="ffImp"><option value="2">High + Medium</option><option value="3">High only</option><option value="1">All</option></select><a class="link" href="https://www.forexfactory.com/calendar" target="_blank" rel="noopener">Open on Forex Factory</a></div>
+    <div class="tablewrap"><table><thead><tr><th>Time (IST)</th><th>Cur</th><th>Event</th><th>Forecast</th><th>Previous</th></tr></thead><tbody id="ffBody"></tbody></table><div class="empty" id="ffEmpty" hidden>No events for this filter.</div></div>
+  </div></section>
+
+  <section class="sec" id="journal"><div class="wrap">
+    <div class="sechead"><div><h2 data-i="j_title"></h2><p data-i="j_sub"></p></div></div>
+    <div class="jstats">
+      <div class="card"><small data-i="s_total"></small><strong id="jTotal">0</strong></div>
+      <div class="card"><small data-i="s_win"></small><strong id="jWin">–</strong></div>
+      <div class="card"><small data-i="s_net"></small><strong id="jNet">–</strong></div>
+      <div class="card"><small data-i="s_pf"></small><strong id="jPF">–</strong></div>
+    </div>
+    <form class="card" id="jForm" autocomplete="off">
+      <div class="fields">
+        <label class="f"><span data-i="j_date"></span><input id="jDate" type="datetime-local"></label>
+        <label class="f"><span data-i="f_market"></span>
+          <select id="jPair"><option>XAUUSD</option><option>EURUSD</option><option>GBPUSD</option><option>USDJPY</option><option>BTCUSD</option><option>NAS100</option></select></label>
+        <label class="f"><span data-i="out_dir"></span>
+          <select id="jSide"><option value="Buy">Buy</option><option value="Sell">Sell</option></select></label>
+        <label class="f"><span data-i="f_entry"></span><input id="jEntry" type="number" step="any" inputmode="decimal" required></label>
+        <label class="f"><span data-i="j_exit"></span><input id="jExit" type="number" step="any" inputmode="decimal" required></label>
+        <label class="f"><span data-i="j_lots"></span><input id="jLots" type="number" step="any" min="0" inputmode="decimal" required></label>
+        <label class="f"><span data-i="j_pl"></span><input id="jPL" type="number" step="any" inputmode="decimal" required></label>
+        <label class="f"><span data-i="j_note"></span><input id="jNote" type="text" maxlength="120"></label>
+      </div>
+      <div class="rowact"><button class="btn gold" type="submit" data-i="j_add"></button><span class="msg" id="jMsg" role="status" style="margin:0"></span></div>
+    </form>
+    <div class="tablewrap" style="margin-top:14px"><table>
+      <thead><tr><th data-i="c_date"></th><th data-i="f_market"></th><th data-i="out_dir"></th><th data-i="f_entry"></th><th data-i="j_exit"></th><th data-i="j_lots"></th><th data-i="c_pl"></th><th data-i="j_note"></th><th></th></tr></thead>
+      <tbody id="jBody"></tbody>
+    </table><div class="empty" id="jEmpty" hidden></div></div>
+    <div class="rowact">
+      <button class="link" type="button" id="jCopy" data-i="j_copy"></button>
+      <button class="link" type="button" id="jClearDemo" data-i="j_cleardemo"></button>
+      <span class="hint" id="jDemoNote" style="margin:0" data-i="j_demonote"></span>
+    </div>
+  </div></section>
+
+  
+  <section class="sec" id="heatmap"><div class="wrap">
+    <div class="sechead"><div><h2>Crypto heatmap</h2><p>Bigger block means bigger coin. Green is up today, red is down.</p></div><span class="badge">LIVE</span></div>
+    <div class="card" style="padding:8px"><div id="hmBox"></div></div>
+  </div></section>
+
+  <section class="sec" id="community"><div class="wrap">
+    <div class="sechead"><div><h2>Join the community</h2><p>Free learning, live sessions and market updates.</p></div></div>
+    <div class="grid g2">
+      <a class="card chan" href="https://youtube.com/@akhilfxexplorer" target="_blank" rel="noopener"><h3>YouTube · Akhil FX Explorer</h3><p>Gold and Forex concepts in Hinglish.</p><span class="go">Open channel →</span></a>
+      <a class="card chan" href="https://youtube.com/@akhillivetrades" target="_blank" rel="noopener"><h3>YouTube · Akhil Live Trade</h3><p>Live trade sessions and market updates.</p><span class="go">Open channel →</span></a>
+      <a class="card chan" href="https://www.instagram.com/akhil_live.15?jplx=dGQ1b3N2eDducGtm" target="_blank" rel="noopener"><h3>Instagram</h3><p>@akhil_live.15</p><span class="go">Follow →</span></a>
+      <a class="card chan" href="https://t.me/akhiltrade15" target="_blank" rel="noopener"><h3>Telegram</h3><p>t.me/akhiltrade15</p><span class="go">Join →</span></a>
+    </div>
+  </div></section>
+
+  <section class="sec" id="owner"><div class="wrap">
+    <div class="card owner">
+      <img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAIwAaQDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD5UooooAKKKKACiiigAooooAKWkooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAClpKKACiiigAooooAKKKKACiiigAooooAKKKWgBKKKKACiiigAooooAWkoooAKKKKACiiigAooooAKKKWgBKKKKACiiigAooooAKKKKACilpKACilpKACilpKACiiloASiiigAooooAKKKKACilpKAClpKWgBKKKKACiiigAooooAKWkooAKKWkoAKKKKACiiigAooooAKKKKAFpKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAFpKKKACiiigBaSiigAooooAWiikoAKKKKACiiigApaSloASlpKKACiiigAooooAKWkooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigBaSiigAooooAKKKKACiiigAooooAKKKWgBKKKKACiiigAooooAKKKKACilpKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKWgBKKKKACiiigAooooAKKKKACiiigBaSiigAooooAKKKKACiiigAooooAKWkooAKKKKACiiigAooooAWkoooAKWkooAKKWkoAKKKKACiiigApaSigAooooAKKKKACiiigAooooAKKKKACiiigAoopaAEooooAWkoooAKKKVQWOACTQAlPjjeQ4RSTV+K1hjVfOOZepGeBU7z7cCOMBfZcClcq3cqRabM67iUVfrUn9nKDhpsk9Nq1K7yHBUZP1z+lRbpHIEin8KA0Hf2YveVgeo+Xg0yPTd5I85R6DacmrJdo41B3564zTlmLfdLBuwIzVKLY7IpzaY6fdkRs9M5GaqzW00J/eIQPXtW1FcgELcbiDxnpinCVrYES/NC3AcDg/WhofKjnqSuhbTYbq3kmGI2GMEdG/DtWRcWU0BO9DgdD60iXFoq0UUtBIlFFFABRRRQAUUUUAFFFLQAlFFLQAlFLRQAlFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAtJRRQAUUUUAFFFFACgEnA61fjjWKAjguT1x09qTTo9v704PYDvRPh3OGwe/wBaRS01DcfYn16UuQVAygY/7VMKIsbHzAxPGKW3/dguFx70AOUyR4PHXpkHml81i33hk+ooecP1AJ9qeoilI3Bkb26UXCxIAWiYllYjqAc8VGs3lk+XkEjr60lwGjOAQ3H0OKr5VV3xkgg8qe1XqM1laULHIjKwKcqep5qeWWJrYKYgEJAx6Gqaos9zGsLjZtzgcY56VZcKsrjd8qHB+v8A+umtTSJb0cIzSWjMfs8gADHkxnI5H5CrLqC0trcrEWjONwb+IHBA9RxXP+cbcHypCrnk4NWY74XUiySHEykb2P5ZqJRaKTWxU1XS5I3aaJSYjySBwDmslgVJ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" alt="Akhilesh Verma">
+      <div><div class="kicker">Owner</div><h2>Akhilesh Verma</h2><p>Founder of Akhil FX Explorer. Gold and Forex trading education in Hinglish.</p>
+        <div class="btns"><a class="btn gold" href="https://t.me/akhiltrade15" target="_blank" rel="noopener">Telegram</a><a class="btn" href="https://www.instagram.com/akhil_live.15?jplx=dGQ1b3N2eDducGtm" target="_blank" rel="noopener">Instagram</a><a class="btn" href="https://youtube.com/@akhillivetrades" target="_blank" rel="noopener">YouTube</a></div></div>
+    </div>
+  </div></section>
+</main>
+
+<footer><div class="wrap">
+  <p><b>Akhil FX Explorer</b> · Trade Smart. Manage Risk. Master the Market.</p>
+  <p data-i="disclaimer"></p>
+</div></footer>
+
+<script>
+"use strict";
+/* ---------- helpers ---------- */
+var mem = {};
+var store = {
+  get: function (k) { try { var v = localStorage.getItem(k); return v === null ? (k in mem ? mem[k] : null) : v; } catch (e) { return k in mem ? mem[k] : null; } },
+  set: function (k, v) { mem[k] = v; try { localStorage.setItem(k, v); } catch (e) {} }
+};
+var $ = function (id) { return document.getElementById(id); };
+var css = function (n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); };
+var fmt = function (n, d) { return Number(n).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }); };
+var num = function (id) { var v = parseFloat($(id).value); return isFinite(v) ? v : NaN; };
+function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+function copyText(text, done) {
+  function fallback() {
+    var ta = document.createElement("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select(); var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) {} document.body.removeChild(ta); done(ok);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { done(true); }, fallback);
+  else fallback();
+}
+
+/* ---------- language ---------- */
+var D = {
+  nav_dash: ["Dashboard", "Dashboard", "डैशबोर्ड"], nav_risk: ["Risk calculator", "Risk calculator", "रिस्क कैलकुलेटर"],
+  nav_smc: ["SMC tools", "SMC tools", "SMC टूल्स"], nav_cal: ["Calendar", "Calendar", "कैलेंडर"],
+  nav_journal: ["Journal", "Journal", "जर्नल"], nav_charts: ["Charts", "Charts", "चार्ट्स"],
+  nav_yt: ["YouTube", "YouTube", "यूट्यूब"], nav_contact: ["Contact", "Contact", "संपर्क"],
+  hero_sub: ["Risk calculator, SMC tools, economic calendar and trade journal for Gold and Forex traders, in one clean place.",
+    "Gold aur Forex traders ke liye risk calculator, SMC tools, economic calendar aur trade journal, sab ek hi jagah.",
+    "गोल्ड और फॉरेक्स ट्रेडर्स के लिए रिस्क कैलकुलेटर, SMC टूल्स, इकोनॉमिक कैलेंडर और ट्रेड जर्नल, सब एक ही जगह।"],
+  cta1: ["Open risk calculator", "Risk calculator kholo", "रिस्क कैलकुलेटर खोलें"], cta2: ["Watch on YouTube", "YouTube pe dekho", "यूट्यूब पर देखें"],
+  stat_win: ["Your win rate", "Tumhara win rate", "आपका विन रेट"], stat_trades: ["Trades logged", "Trades logged", "दर्ज ट्रेड"],
+  stat_sess: ["Session now", "Abhi ka session", "अभी का सेशन"], stat_net: ["Net P/L", "Net P/L", "नेट P/L"],
+  none: ["None", "Koi nahi", "कोई नहीं"], done_today: ["Done for today", "Aaj ke liye khatam", "आज के लिए समाप्त"],
+  dash_title: ["Market sessions", "Market sessions", "मार्केट सेशन"],
+  dash_sub: ["See which market is open now and when each killzone starts, in India time.", "Abhi kaun sa market khula hai aur killzone kab shuru hota hai, India time mein dekho.", "अभी कौन सा मार्केट खुला है और किलज़ोन कब शुरू होता है, भारतीय समय में देखें।"],
+  nx_label: ["Next news", "Agli news", "अगली खबर"], imp_s: ["{i} impact", "{i} impact", "{i} असर"],
+  hi_than: ["Higher than {f}", "{f} se zyada", "{f} से ज़्यादा"], lo_than: ["Lower than {f}", "{f} se kam", "{f} से कम"],
+  sc_up: ["Dollar up → Gold down", "Dollar upar → Gold neeche", "डॉलर ऊपर → गोल्ड नीचे"], sc_dn: ["Dollar down → Gold up", "Dollar neeche → Gold upar", "डॉलर नीचे → गोल्ड ऊपर"],
+  sc_note: ["Usual reaction only. Real moves can differ. Event and numbers are DEMO.", "Ye aam reaction hai, asli move alag ho sakta hai. Event aur numbers DEMO hain.", "यह सामान्य प्रतिक्रिया है, असली चाल अलग हो सकती है। इवेंट और आंकड़े डेमो हैं।"],
+  cd_d: ["DAYS", "DIN", "दिन"], cd_h: ["HRS", "GHANTE", "घंटे"], cd_m: ["MIN", "MIN", "मिनट"], cd_s: ["SEC", "SEC", "सेकंड"],
+  sess_title: ["Market sessions (IST)", "Market sessions (IST)", "मार्केट सेशन (IST)"],
+  lg_sess: ["Session", "Session", "सेशन"], lg_kz: ["Killzone", "Killzone", "किलज़ोन"], lg_now: ["Now", "Abhi", "अभी"],
+  sess_note: ["Killzones follow US standard time (winter). In US summer time, shift New York and London killzones 1 hour earlier.",
+    "Killzones US standard time (sardi) ke hisaab se hain. US summer time mein New York aur London killzone 1 ghanta pehle ho jate hain.",
+    "किलज़ोन US स्टैंडर्ड टाइम (सर्दी) के हिसाब से हैं। US समर टाइम में न्यूयॉर्क और लंदन किलज़ोन 1 घंटा पहले हो जाते हैं।"],
+  s_asia: ["Asia", "Asia", "एशिया"], s_london: ["London", "London", "लंदन"], s_ny: ["New York", "New York", "न्यूयॉर्क"],
+  s_on: ["Open", "Open", "चालू"], s_off: ["Closed", "Band", "बंद"], s_kz: ["Killzone", "Killzone", "किलज़ोन"],
+  risk_title: ["Smart risk calculator", "Smart risk calculator", "स्मार्ट रिस्क कैलकुलेटर"],
+  risk_sub: ["Enter your balance, risk and the three prices from your chart. You get the lot size, the money at risk and the risk:reward.",
+    "Balance, risk aur chart ke teen prices daalo. Lot size, risk amount aur risk:reward mil jayega.",
+    "बैलेंस, रिस्क और चार्ट के तीन प्राइस डालें। लॉट साइज़, रिस्क अमाउंट और रिस्क:रिवॉर्ड मिल जाएगा।"],
+  f_market: ["Market", "Market", "मार्केट"], f_balance: ["Account balance (USD)", "Account balance (USD)", "अकाउंट बैलेंस (USD)"],
+  f_risk: ["Risk per trade (%)", "Risk per trade (%)", "रिस्क प्रति ट्रेड (%)"], f_entry: ["Entry price", "Entry price", "एंट्री प्राइस"],
+  f_stop: ["Stop loss price", "Stop loss price", "स्टॉप लॉस प्राइस"], f_target: ["Target price", "Target price", "टारगेट प्राइस"],
+  spec_title: ["Contract specification", "Contract specification", "कॉन्ट्रैक्ट स्पेसिफिकेशन"],
+  spec_hint: ["Set these to match your broker. The defaults are common values and may differ.",
+    "Ye apne broker ke hisaab se set karo. Defaults aam values hain, aur broker ke hisaab se alag ho sakti hain.",
+    "इन्हें अपने ब्रोकर के हिसाब से सेट करें। डिफ़ॉल्ट आम वैल्यू हैं और अलग हो सकती हैं।"],
+  spec_contract: ["Contract size (units in 1 lot)", "Contract size (1 lot mein units)", "कॉन्ट्रैक्ट साइज़ (1 लॉट में यूनिट)"],
+  spec_rate: ["Quote currency to USD rate", "Quote currency to USD rate", "क्वोट करेंसी से USD रेट"],
+  spec_step: ["Lot step", "Lot step", "लॉट स्टेप"], spec_min: ["Minimum lot", "Minimum lot", "न्यूनतम लॉट"],
+  out_lot: ["Lot size", "Lot size", "लॉट साइज़"], out_risk: ["Money at risk", "Risk amount", "रिस्क अमाउंट"],
+  out_profit: ["Potential profit", "Possible profit", "संभावित प्रॉफ़िट"], out_rr: ["Risk:Reward", "Risk:Reward", "रिस्क:रिवॉर्ड"],
+  out_dir: ["Direction", "Direction", "दिशा"],
+  note_round: ["Lot size is rounded down to your lot step, so the real risk is a little under the amount.",
+    "Lot size lot step tak neeche round hota hai, isliye asli risk amount se thoda kam hota hai.",
+    "लॉट साइज़ आपके लॉट स्टेप तक नीचे राउंड होता है, इसलिए असली रिस्क राशि से थोड़ा कम रहता है।"],
+  err_same: ["Enter an entry and a stop loss that are different prices.", "Entry aur stop loss alag-alag prices daalo.", "एंट्री और स्टॉप लॉस अलग-अलग प्राइस डालें।"],
+  err_target: ["The target is on the wrong side of entry for this direction.", "Is direction ke hisaab se target entry ki galat taraf hai.", "इस दिशा के हिसाब से टारगेट एंट्री की गलत तरफ है।"],
+  err_min: ["Even the minimum lot risks more than your limit.", "Minimum lot bhi tumhari limit se zyada risk leta hai.", "न्यूनतम लॉट भी आपकी सीमा से ज़्यादा रिस्क लेता है।"],
+  err_inputs: ["Fill in balance, risk, entry, stop and the contract settings.", "Balance, risk, entry, stop aur contract settings bharo.", "बैलेंस, रिस्क, एंट्री, स्टॉप और कॉन्ट्रैक्ट सेटिंग भरें।"],
+  smc_title: ["SMC tools", "SMC tools", "SMC टूल्स"],
+  smc_sub: ["Mark liquidity, fair value gaps and order blocks, then plan around the sessions.",
+    "Liquidity, fair value gap aur order block mark karo, phir sessions ke hisaab se plan banao.",
+    "लिक्विडिटी, फेयर वैल्यू गैप और ऑर्डर ब्लॉक मार्क करें, फिर सेशन के हिसाब से प्लान बनाएं।"],
+  liq_title: ["Liquidity levels", "Liquidity levels", "लिक्विडिटी लेवल"], liq_high: ["Previous swing high", "Pichla swing high", "पिछला स्विंग हाई"],
+  liq_low: ["Previous swing low", "Pichla swing low", "पिछला स्विंग लो"], liq_buf: ["Sweep buffer (price units)", "Sweep buffer (price units)", "स्वीप बफर (प्राइस यूनिट)"],
+  liq_bs: ["Buy-side liquidity", "Buy-side liquidity", "बाय-साइड लिक्विडिटी"], liq_ss: ["Sell-side liquidity", "Sell-side liquidity", "सेल-साइड लिक्विडिटी"],
+  liq_mid: ["Range midpoint", "Range midpoint", "रेंज मिडपॉइंट"], liq_rng: ["Range size", "Range size", "रेंज साइज़"],
+  fvg_title: ["Fair value gap", "Fair value gap", "फेयर वैल्यू गैप"], bull: ["Bullish", "Bullish", "बुलिश"], bear: ["Bearish", "Bearish", "बेयरिश"],
+  fvg_a: ["Candle 1 high (bullish) or low (bearish)", "Candle 1 ka high (bullish) ya low (bearish)", "कैंडल 1 का हाई (बुलिश) या लो (बेयरिश)"],
+  fvg_b: ["Candle 3 low (bullish) or high (bearish)", "Candle 3 ka low (bullish) ya high (bearish)", "कैंडल 3 का लो (बुलिश) या हाई (बेयरिश)"],
+  fvg_top: ["Gap top", "Gap top", "गैप टॉप"], fvg_bot: ["Gap bottom", "Gap bottom", "गैप बॉटम"], fvg_ce: ["Midpoint (50%)", "Midpoint (50%)", "मिडपॉइंट (50%)"], fvg_size: ["Gap size", "Gap size", "गैप साइज़"],
+  fvg_none: ["No gap with these prices.", "In prices se koi gap nahi banta.", "इन प्राइस से कोई गैप नहीं बनता।"],
+  ob_title: ["Order block", "Order block", "ऑर्डर ब्लॉक"], ob_high: ["Block high", "Block high", "ब्लॉक हाई"], ob_low: ["Block low", "Block low", "ब्लॉक लो"],
+  ob_mt: ["Mean threshold (50%)", "Mean threshold (50%)", "मीन थ्रेशोल्ड (50%)"], ob_size: ["Block size", "Block size", "ब्लॉक साइज़"], ob_inv: ["Invalidation level", "Invalidation level", "इनवैलिडेशन लेवल"],
+  ob_bad: ["Block high must be above block low.", "Block high, block low se upar hona chahiye.", "ब्लॉक हाई, ब्लॉक लो से ऊपर होना चाहिए।"],
+  plan_title: ["Session plan", "Session plan", "सेशन प्लान"], plan_ph: ["Notes for this session", "Is session ke notes", "इस सेशन के नोट्स"],
+  ck1: ["Marked the higher timeframe bias", "Higher timeframe bias mark kiya", "ऊपरी टाइमफ्रेम का बायस मार्क किया"],
+  ck2: ["Marked liquidity above and below", "Upar aur neeche ki liquidity mark ki", "ऊपर और नीचे की लिक्विडिटी मार्क की"],
+  ck3: ["Waited for a liquidity sweep", "Liquidity sweep ka wait kiya", "लिक्विडिटी स्वीप का इंतज़ार किया"],
+  ck4: ["Saw a shift in market structure", "Market structure shift dikha", "मार्केट स्ट्रक्चर शिफ्ट दिखा"],
+  ck5: ["Found a fair value gap or order block", "Fair value gap ya order block mila", "फेयर वैल्यू गैप या ऑर्डर ब्लॉक मिला"],
+  ck6: ["Stop and target set, risk checked", "Stop aur target set, risk check kiya", "स्टॉप और टारगेट सेट, रिस्क चेक किया"],
+  ck_ph: ["Add a step of your own plan", "Apne plan ka step likho", "अपने प्लान का स्टेप लिखें"], ck_add: ["Add", "Add karo", "जोड़ें"],
+  ck_empty: ["No steps yet. Add the steps of your own plan.", "Abhi koi step nahi hai. Apne plan ke steps khud add karo.", "अभी कोई स्टेप नहीं है। अपने प्लान के स्टेप खुद जोड़ें।"],
+  ch_open: ["Open on TradingView", "TradingView par kholo", "TradingView पर खोलें"],
+  ready: ["steps ready", "steps ready", "स्टेप तैयार"],
+  cal_title: ["Economic calendar", "Economic calendar", "इकोनॉमिक कैलेंडर"],
+  cal_sub: ["Live economic events from TradingView. Times follow your device clock (IST in India).", "Live economic calendar TradingView se. Time aapke device ke hisaab se hai (India mein IST).", "TradingView से लाइव इकोनॉमिक कैलेंडर। समय आपके डिवाइस के अनुसार है (भारत में IST)।"],
+  all: ["All", "All", "सभी"], high: ["High", "High", "ज़्यादा"], medium: ["Medium", "Medium", "मध्यम"], low: ["Low", "Low", "कम"],
+  currency: ["Currency", "Currency", "करेंसी"], c_time: ["Time", "Time", "समय"], c_cur: ["Currency", "Currency", "करेंसी"], c_event: ["Event", "Event", "इवेंट"],
+  c_fc: ["Forecast", "Forecast", "अनुमान"], c_prev: ["Previous", "Previous", "पिछला"], c_act: ["Actual", "Actual", "असल"],
+  cal_empty: ["No events match these filters.", "In filters se koi event nahi mila.", "इन फ़िल्टर से कोई इवेंट नहीं मिला।"],
+  j_title: ["Trade journal", "Trade journal", "ट्रेड जर्नल"],
+  j_sub: ["Saved in this browser only. Cloud sync and a secure database can be added later.", "Sirf is browser mein save hota hai. Cloud sync aur secure database baad mein jod sakte hain.", "सिर्फ़ इसी ब्राउज़र में सेव होता है। क्लाउड सिंक और सुरक्षित डेटाबेस बाद में जोड़ सकते हैं।"],
+  s_total: ["Trades", "Trades", "ट्रेड"], s_win: ["Win rate", "Win rate", "विन रेट"], s_net: ["Net P/L (USD)", "Net P/L (USD)", "नेट P/L (USD)"], s_pf: ["Profit factor", "Profit factor", "प्रॉफ़िट फैक्टर"],
+  j_date: ["Date and time (blank = now)", "Date aur time (khali = abhi)", "तारीख और समय (खाली = अभी)"], j_exit: ["Exit price", "Exit price", "एग्ज़िट प्राइस"],
+  j_lots: ["Lots", "Lots", "लॉट"], j_pl: ["Profit / loss (USD)", "Profit / loss (USD)", "प्रॉफ़िट / लॉस (USD)"], j_note: ["Note", "Note", "नोट"],
+  j_add: ["Add trade", "Trade add karo", "ट्रेड जोड़ें"], c_date: ["Date", "Date", "तारीख"], c_pl: ["P/L", "P/L", "P/L"],
+  j_del: ["Delete", "Delete", "हटाएं"], j_copy: ["Copy as CSV", "CSV copy karo", "CSV कॉपी करें"], j_copied: ["Copied", "Copy ho gaya", "कॉपी हो गया"], j_copyfail: ["Could not copy", "Copy nahi hua", "कॉपी नहीं हुआ"],
+  j_cleardemo: ["Remove example trades", "Example trades hatao", "उदाहरण ट्रेड हटाएं"],
+  j_demonote: ["Rows marked DEMO are examples, not real trades.", "DEMO wali rows example hain, asli trades nahi.", "DEMO वाली पंक्तियाँ उदाहरण हैं, असली ट्रेड नहीं।"],
+  j_empty: ["No trades yet. Add your first one above.", "Abhi koi trade nahi. Upar apna pehla trade add karo.", "अभी कोई ट्रेड नहीं। ऊपर अपना पहला ट्रेड जोड़ें।"],
+  j_saved: ["Trade added.", "Trade add ho gaya.", "ट्रेड जुड़ गया।"], j_need: ["Fill the price, lots and profit/loss fields.", "Price, lots aur profit/loss bharo.", "प्राइस, लॉट और प्रॉफ़िट/लॉस भरें।"],
+  ch_title: ["Live charts", "Live charts", "लाइव चार्ट्स"],
+  ch_sub: ["Real TradingView chart. Use the tabs above for market and timeframe, and the chart tools for drawing.", "Real TradingView chart. Market aur timeframe upar ke tabs se badlo, drawing tools chart mein hain.", "असली TradingView चार्ट। मार्केट और टाइमफ्रेम ऊपर के टैब से बदलें, ड्रॉइंग टूल्स चार्ट में हैं।"],
+  ch_fail: ["The live chart did not load. Check your internet or open it on TradingView.", "Live chart load nahi hua. Internet check karo ya TradingView par kholo.", "लाइव चार्ट लोड नहीं हुआ। इंटरनेट जांचें या TradingView पर खोलें।"],
+  ch_hint: ["Hover or touch the chart to read a candle. Gold line is the 10-candle average.", "Candle padhne ke liye chart par hover ya touch karo. Gold line 10-candle average hai.", "कैंडल पढ़ने के लिए चार्ट पर होवर या टच करें। गोल्ड लाइन 10-कैंडल एवरेज है।"],
+  yt_title: ["My YouTube channels", "Mere YouTube channels", "मेरे यूट्यूब चैनल"],
+  yt1: ["Gold and Forex concepts in Hinglish: liquidity, SMC and risk.", "Hinglish mein Gold aur Forex concepts: liquidity, SMC aur risk.", "हिंग्लिश में गोल्ड और फॉरेक्स कॉन्सेप्ट: लिक्विडिटी, SMC और रिस्क।"],
+  yt2: ["Live trade sessions and market updates.", "Live trade sessions aur market updates.", "लाइव ट्रेड सेशन और मार्केट अपडेट।"],
+  yt_open: ["Open channel", "Channel kholo", "चैनल खोलें"],
+  ct_title: ["Contact and social", "Contact aur social", "संपर्क और सोशल"], ct_sub: ["Join the community and follow the channels.", "Community join karo aur channels follow karo.", "कम्युनिटी से जुड़ें और चैनल फ़ॉलो करें।"],
+  disclaimer: ["Education only. Not financial advice. Trading carries risk. Prices and the calendar come from TradingView and can be delayed.",
+    "Sirf education ke liye. Financial advice nahi hai. Trading mein risk hota hai. Prices aur calendar TradingView se aate hain, kabhi kabhi late ho sakte hain.",
+    "सिर्फ़ शिक्षा के लिए। यह वित्तीय सलाह नहीं है। ट्रेडिंग में जोखिम होता है। प्राइस और कैलेंडर TradingView से आते हैं और देर से अपडेट हो सकते हैं।"]
+};
+var LANGS = ["en", "hn", "hi"];
+var lang = 0;
+var t = function (k) { return D[k] ? D[k][lang] : k; };
+function applyLang() {
+  document.documentElement.lang = lang === 2 ? "hi" : "en";
+  document.querySelectorAll("[data-i]").forEach(function (el) { el.textContent = t(el.getAttribute("data-i")); });
+  document.querySelectorAll("[data-iph]").forEach(function (el) { el.placeholder = t(el.getAttribute("data-iph")); });
+  document.querySelectorAll("[data-lang]").forEach(function (b) { b.setAttribute("aria-pressed", String(LANGS.indexOf(b.dataset.lang) === lang)); });
+  store.set("afx-lang", String(lang));
+  renderAll(); tvLoad(); tickLoad(); calLoad();
+}
+
+/* ---------- TradingView chart ---------- */
+var tvT = 0, tvSym = "OANDA:XAUUSD", tvIv = "15";
+function tvLoad() {
+  var box = $("tvBox"); if (!box) return; box.innerHTML = "";
+  var w = document.createElement("div"); w.className = "tradingview-widget-container"; w.style.cssText = "height:100%;width:100%";
+  var inner = document.createElement("div"); inner.className = "tradingview-widget-container__widget"; inner.style.cssText = "height:100%;width:100%";
+  w.appendChild(inner);
+  var sc = document.createElement("script"); sc.src = "https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js"; sc.async = true;
+  sc.text = JSON.stringify({ autosize: true, symbol: tvSym, interval: tvIv, timezone: "Asia/Kolkata",
+    theme: document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark", style: "1", locale: lang === 2 ? "hi_IN" : "en",
+    allow_symbol_change: false, withdateranges: true, hide_side_toolbar: false, calendar: false, support_host: "https://www.tradingview.com" });
+  w.appendChild(sc); box.appendChild(w);
+  clearTimeout(tvT);
+  tvT = setTimeout(function () { var ok = box.querySelector("iframe"); $("demoChart").hidden = !!ok; }, 7000);
+}
+
+/* ---------- theme ---------- */
+function setTheme(th) {
+  if (th === "light") document.documentElement.setAttribute("data-theme", "light"); else document.documentElement.removeAttribute("data-theme");
+  store.set("afx-theme", th);
+  tvLoad(); tickLoad(); calLoad();
+}
+
+/* ---------- live ticker (TradingView) ---------- */
+var tkT = 0;
+function tickLoad() {
+  var box = $("priceStrip"); if (!box) return;
+  box.innerHTML = "";
+  var w = document.createElement("div"); w.className = "tradingview-widget-container";
+  var inner = document.createElement("div"); inner.className = "tradingview-widget-container__widget"; w.appendChild(inner);
+  var sc = document.createElement("script"); sc.src = "https://s3.tradingview.com/external-embedding/embed-widget-tickers.js"; sc.async = true;
+  sc.text = JSON.stringify({ symbols: [
+      { proName: "OANDA:XAUUSD", title: "GOLD" }, { proName: "BITSTAMP:BTCUSD", title: "BITCOIN" }, { proName: "OANDA:NAS100USD", title: "NASDAQ 100" }
+    ], isTransparent: true, showSymbolLogo: false, colorTheme: document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark",
+    locale: lang === 2 ? "hi_IN" : "en" });
+  w.appendChild(sc); box.appendChild(w);
+}
+
+/* ---------- sessions ---------- */
+var SESS = [
+  { k: "s_asia", s: [330, 870], z: [390, 630] },
+  { k: "s_london", s: [750, 1290], z: [750, 930] },
+  { k: "s_ny", s: [1050, 1590], z: [1050, 1230] }
+];
+function istMin() { var d = new Date(); return ((d.getUTCHours() * 60 + d.getUTCMinutes() + 330) % 1440); }
+function istClock() { var d = new Date(Date.now() + 330 * 60000); return String(d.getUTCHours()).padStart(2, "0") + ":" + String(d.getUTCMinutes()).padStart(2, "0") + ":" + String(d.getUTCSeconds()).padStart(2, "0") + " IST"; }
+function hm(m) { m = m % 1440; return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); }
+function segs(a) { return a[1] > 1440 ? [[a[0], 1440], [0, a[1] - 1440]] : [a]; }
+function inRange(a, m) { return segs(a).some(function (s) { return m >= s[0] && m < s[1]; }); }
+function bars(a, cls) { return segs(a).map(function (s) { return '<i class="' + cls + '" style="left:' + (s[0] / 14.4) + '%;width:' + ((s[1] - s[0]) / 14.4) + '%"></i>'; }).join(""); }
+function renderSessions() {
+  var now = istMin(), names = [];
+  $("timeline").innerHTML = SESS.map(function (s) {
+    var on = inRange(s.s, now), kz = inRange(s.z, now); if (on) names.push(t(s.k));
+    return '<div class="tlrow"><div class="nm">' + t(s.k) + '<span class="pill ' + (on ? "on" : "off") + '">' + (kz ? t("s_kz") : on ? t("s_on") : t("s_off")) + '</span><small>' + hm(s.s[0]) + "–" + hm(s.s[1]) + '</small></div>' +
+      '<div class="track">' + bars(s.s, "s") + bars(s.z, "k") + '<span class="now" style="left:' + (now / 14.4) + '%"></span></div></div>';
+  }).join("");
+  var ax = ""; for (var h = 0; h <= 24; h += 3) ax += '<span style="left:' + (h / 24 * 100) + '%">' + String(h).padStart(2, "0") + "</span>";
+  $("axisTicks").innerHTML = ax;
+  $("istClock").textContent = istClock();
+  $("stSess").textContent = names.length ? names.join(" + ") : t("none");
+}
+
+/* ---------- risk calculator ---------- */
+var PRE = {
+  XAUUSD: [100, 1, 0.01, 0.01, "", "", "", 2], EURUSD: [100000, 1, 0.01, 0.01, "", "", "", 5],
+  GBPUSD: [100000, 1, 0.01, 0.01, "", "", "", 5], USDJPY: [100000, "", 0.01, 0.01, "", "", "", 3],
+  BTCUSD: [1, 1, 0.01, 0.01, "", "", "", 2], NAS100: [1, 1, 0.1, 0.1, "", "", "", 1]
+};
+var rDec = 2;
+function restoreRisk() {
+  try { var r = JSON.parse(store.get("afx-risk") || "{}"); if (r.mkt && PRE[r.mkt]) $("rMarket").value = r.mkt; if (r.bal) $("rBal").value = r.bal; if (r.pct) $("rPct").value = r.pct; } catch (e) {}
+}
+function saveRisk() { store.set("afx-risk", JSON.stringify({ mkt: $("rMarket").value, bal: $("rBal").value, pct: $("rPct").value })); }
+function loadPreset() {
+  var p = PRE[$("rMarket").value]; rDec = p[7];
+  $("rContract").value = p[0]; $("rRate").value = p[1]; $("rStep").value = p[2]; $("rMin").value = p[3];
+  $("rEntry").value = p[4]; $("rStop").value = p[5]; $("rTarget").value = p[6]; calcRisk();
+}
+function calcRisk() {
+  saveRisk();
+  var bal = num("rBal"), pct = num("rPct"), en = num("rEntry"), st = num("rStop"), tg = num("rTarget"),
+    ct = num("rContract"), rate = num("rRate"), step = num("rStep"), mn = num("rMin");
+  var ids = ["oLot", "oRisk", "oProfit", "oRR", "oDir"], msg = $("rMsg");
+  function blank(text) { ids.forEach(function (i) { $(i).textContent = "–"; }); $("rrL").style.flex = 1; $("rrR").style.flex = 2; msg.textContent = text || ""; }
+  if (![bal, pct, en, st, ct, rate, step].every(function (v) { return isFinite(v) && v > 0; })) return blank(t("err_inputs"));
+  if (en === st) return blank(t("err_same"));
+  var buy = st < en, dist = Math.abs(en - st), perLot = dist * ct * rate, riskAmt = bal * pct / 100;
+  var dec = Math.max(0, Math.round(-Math.log10(step))), lot = Math.floor(riskAmt / perLot / step + 1e-9) * step, warn = "";
+  if (!isFinite(mn)) mn = step;
+  if (lot < mn) { lot = mn; warn = t("err_min"); }
+  var real = lot * perLot;
+  $("oLot").textContent = lot.toFixed(dec); $("oRisk").textContent = "$" + fmt(real, 2); $("oDir").textContent = buy ? "Buy" : "Sell";
+  if (isFinite(tg) && tg !== en) {
+    if ((buy && tg < en) || (!buy && tg > en)) { warn = warn || t("err_target"); $("oProfit").textContent = "–"; $("oRR").textContent = "–"; }
+    else {
+      var rd = Math.abs(tg - en), rr = rd / dist;
+      $("oProfit").textContent = "$" + fmt(lot * rd * ct * rate, 2); $("oRR").textContent = "1:" + fmt(rr, 2);
+      $("rrR").style.flex = String(Math.min(rr, 10)); $("rrL").style.flex = 1;
+    }
+  } else { $("oProfit").textContent = "–"; $("oRR").textContent = "–"; }
+  msg.textContent = warn;
+}
+
+/* ---------- smc tools ---------- */
+function row(k, v) { return "<div><span>" + k + "</span><b>" + v + "</b></div>"; }
+var fvgDir = "bull", obDir = "bull";
+function calcSMC() {
+  var h = num("lHigh"), l = num("lLow"), b = num("lBuf");
+  $("lRes").innerHTML = (isFinite(h) && isFinite(l) && h > l) ?
+    row(t("liq_bs"), fmt(h + (isFinite(b) ? b : 0), 2)) + row(t("liq_ss"), fmt(l - (isFinite(b) ? b : 0), 2)) + row(t("liq_mid"), fmt((h + l) / 2, 2)) + row(t("liq_rng"), fmt(h - l, 2)) : "";
+  var a = num("fA"), c = num("fB"), ok = isFinite(a) && isFinite(c) && (fvgDir === "bull" ? c > a : c < a);
+  if (!isFinite(a) || !isFinite(c)) $("fRes").innerHTML = "";
+  else if (!ok) $("fRes").innerHTML = '<div><span>' + t("fvg_none") + "</span></div>";
+  else { var top = Math.max(a, c), bot = Math.min(a, c); $("fRes").innerHTML = row(t("fvg_top"), fmt(top, 2)) + row(t("fvg_bot"), fmt(bot, 2)) + row(t("fvg_ce"), fmt((top + bot) / 2, 2)) + row(t("fvg_size"), fmt(top - bot, 2)); }
+  var oh = num("oHigh"), ol = num("oLow");
+  if (!isFinite(oh) || !isFinite(ol)) $("oRes").innerHTML = "";
+  else if (oh <= ol) $("oRes").innerHTML = '<div><span>' + t("ob_bad") + "</span></div>";
+  else $("oRes").innerHTML = row(t("ob_mt"), fmt((oh + ol) / 2, 2)) + row(t("ob_size"), fmt(oh - ol, 2)) + row(t("ob_inv"), obDir === "bull" ? fmt(ol, 2) + " ↓" : fmt(oh, 2) + " ↑");
+}
+function toggleSeg(box, cb) {
+  box.addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    box.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); }); cb(b.dataset.v);
+  });
+}
+var items = [];
+function loadItems() { try { items = JSON.parse(store.get("afx-plan-items") || "[]") || []; } catch (e) { items = []; } }
+function saveItems() { store.set("afx-plan-items", JSON.stringify(items)); }
+function renderChecks() {
+  $("checks").innerHTML = items.length ? items.map(function (x, i) {
+    return '<div style="display:flex;align-items:center;gap:6px"><label class="ck" style="flex:1"><input type="checkbox" data-n="' + i + '"' + (x.d ? " checked" : "") + '><span>' + esc(x.t) + '</span></label>' +
+      '<button type="button" class="link" data-rm="' + i + '" aria-label="Remove">✕</button></div>';
+  }).join("") : '<p class="hint" style="margin:0">' + t("ck_empty") + "</p>";
+  var c = items.filter(function (x) { return x.d; }).length;
+  $("planScore").textContent = items.length ? c + " / " + items.length + " " + t("ready") : "";
+}
+function addItem() {
+  var v = $("ckNew").value.trim(); if (!v) return;
+  items.push({ t: v, d: false }); $("ckNew").value = ""; saveItems(); renderChecks();
+}
+
+/* ---------- calendar (live, TradingView) ---------- */
+function tvw(box,src,cfg){box.innerHTML="";var w=document.createElement("div");w.className="tradingview-widget-container";w.style.cssText="height:100%;width:100%";var i=document.createElement("div");i.className="tradingview-widget-container__widget";i.style.cssText="height:100%;width:100%";w.appendChild(i);var sc=document.createElement("script");sc.src=src;sc.async=true;sc.text=JSON.stringify(cfg);w.appendChild(sc);box.appendChild(w);}
+var SNAP=[{title:"PPI m/m",country:"USD",date:"2026-12-15T08:30:00-05:00",impact:"High",forecast:"0.4%",previous:"0.3%"}], curList=SNAP, curLive=false, nextEv=null;
+function ist(ts,o){o.timeZone="Asia/Kolkata";return new Date(ts).toLocaleString("en-IN",o);}
+function tmS(ts){return ist(ts,{hour:"numeric",minute:"2-digit",hour12:true}).toUpperCase();}
+function getFF(cb){
+  var c=null,now=Date.now();try{c=JSON.parse(store.get("afx-ff")||"null");}catch(e){}
+  if(c&&now-c.t<600000)return cb(c.d,true);
+  var out=[],n=0,ok=false;
+  ["thisweek","nextweek"].forEach(function(w){fetch("https://nfs.faireconomy.media/ff_calendar_"+w+".json").then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){out=out.concat(j);ok=true;}).catch(function(){}).then(function(){
+    if(++n<2)return; if(ok){store.set("afx-ff",JSON.stringify({t:now,d:out}));cb(out,true);}else cb(c?c.d:SNAP,!!c);});});
+}
+function renderFF(list,live){
+  curList=list;curLive=live;var now=Date.now(),R={High:3,Medium:2,Low:1};
+  var ev=list.filter(function(e){return R[e.impact];}).map(function(e){e.ts=new Date(e.date).getTime();return e;}).sort(function(a,b){return a.ts-b.ts;});
+  var up=ev.filter(function(e){return e.ts>now&&e.impact==="High";});nextEv=up[0]||null;
+  var card=$("newsCard");card.hidden=!nextEv;
+  if(nextEv){var e=nextEv,f=parseFloat(e.forecast),usd=e.country==="USD"&&e.forecast;
+    $("nwTitle").textContent=e.country+" "+e.title;$("nwName").textContent=e.title;
+    $("nwWhen").textContent=ist(e.ts,{weekday:"short",day:"numeric",month:"short"})+" · "+tmS(e.ts)+" IST";
+    $("nwFc").textContent=e.forecast||"–";$("nwPv").textContent=e.previous||"–";
+    $("nwScen").style.display=usd?"":"none";$("scHi").textContent="Higher than "+e.forecast;$("scLo").textContent="Lower than "+e.forecast;
+    $("nwSrc").textContent=live?"Source: Forex Factory weekly feed.":"Saved sample event. The live Forex Factory feed loads when this page is hosted on your own site.";tickCd();}
+  var min=+$("ffImp").value,rows=ev.filter(function(e){return R[e.impact]>=min&&e.ts>now-3600000;});
+  $("ffBody").innerHTML=rows.map(function(e){var cl=e===nextEv?"nx":e.impact==="High"?"hi-row":"";
+    return '<tr class="'+cl+'"><td class="num">'+ist(e.ts,{weekday:"short",day:"numeric",month:"short"})+" · "+tmS(e.ts)+'</td><td>'+esc(e.country)+'</td><td class="wrapt"><span class="imp '+e.impact.toLowerCase()+'"></span>'+esc(e.title)+(e===nextEv?" ⏱":"")+'</td><td class="num">'+esc(e.forecast||"–")+'</td><td class="num">'+esc(e.previous||"–")+'</td></tr>';}).join("");
+  $("ffEmpty").hidden=rows.length>0;
+}
+function tickCd(){
+  if(!nextEv)return;var d=nextEv.ts-Date.now();if(d<=0){renderFF(curList,curLive);return;}
+  var s=Math.floor(d/1000);$("nwD").textContent=two(Math.floor(s/86400));$("nwH").textContent=two(Math.floor(s%86400/3600));$("nwM").textContent=two(Math.floor(s%3600/60));$("nwS").textContent=two(s%60);
+}
+function calLoad(){
+  var dk=document.documentElement.getAttribute("data-theme")==="light"?"light":"dark";
+  tvw($("hmBox"),"https://s3.tradingview.com/external-embedding/embed-widget-crypto-coins-heatmap.js",{dataSource:"Crypto",blockSize:"market_cap_calc",blockColor:"change",locale:lang===2?"hi_IN":"en",symbolUrl:"",colorTheme:dk,hasTopBar:false,isDataSetEnabled:false,isZoomEnabled:true,hasSymbolTooltip:true,isMonoSize:false,width:"100%",height:"100%"});
+  getFF(renderFF);
+}
+
+/* ---------- journal ---------- */
+var trades = [];
+function loadTrades() {
+  var raw = store.get("afx-trades");
+  if (raw) { try { trades = JSON.parse(raw) || []; return; } catch (e) {} }
+  var d = Date.now(), H = 3600000;
+  trades = [];
+}
+function saveTrades() { store.set("afx-trades", JSON.stringify(trades)); }
+function dstr(ts) { return new Date(ts).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", hour12: false }); }
+function renderJournal() {
+  var n = trades.length, wins = trades.filter(function (x) { return x.pl > 0; }), gw = 0, gl = 0, net = 0;
+  trades.forEach(function (x) { net += x.pl; if (x.pl > 0) gw += x.pl; else gl += -x.pl; });
+  var wr = n ? Math.round(wins.length / n * 1000) / 10 : null;
+  $("jTotal").textContent = n; $("jWin").textContent = n ? wr + "%" : "–";
+  $("jNet").textContent = n ? (net >= 0 ? "+" : "−") + "$" + fmt(Math.abs(net), 2) : "–"; $("jNet").className = n ? (net >= 0 ? "up" : "down") : "";
+  $("jPF").textContent = !n ? "–" : gl === 0 ? (gw > 0 ? "∞" : "–") : fmt(gw / gl, 2);
+  $("stWin").textContent = n ? wr + "%" : "–"; $("stTrades").textContent = n;
+  var rows = trades.slice().sort(function (a, b) { return b.ts - a.ts; });
+  $("jBody").innerHTML = rows.map(function (x) {
+    return "<tr><td class='num'>" + dstr(x.ts) + (x.demo ? " <span class='badge'>DEMO</span>" : "") + "</td><td>" + esc(x.pair) + "</td><td>" + x.side + "</td><td class='num'>" + x.en + "</td><td class='num'>" + x.ex + "</td><td class='num'>" + x.lots + "</td><td class='num " + (x.pl >= 0 ? "up" : "down") + "'>" + (x.pl >= 0 ? "+" : "−") + fmt(Math.abs(x.pl), 2) + "</td><td class='wrapt'>" + esc(x.note || "") + "</td><td><button class='link' data-del='" + x.id + "'>" + t("j_del") + "</button></td></tr>";
+  }).join("");
+  $("jEmpty").hidden = n > 0; $("jEmpty").textContent = t("j_empty");
+  var hasDemo = trades.some(function (x) { return x.demo; });
+  $("jClearDemo").hidden = !hasDemo; $("jDemoNote").style.display = hasDemo ? "" : "none";
+  $("stNet").textContent = n ? (net >= 0 ? "+" : "−") + "$" + fmt(Math.abs(net), 2) : "–";
+}
+function wireJournal() {
+  $("jForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var en = num("jEntry"), ex = num("jExit"), lots = num("jLots"), pl = num("jPL");
+    if (![en, ex, lots, pl].every(isFinite)) { $("jMsg").textContent = t("j_need"); return; }
+    var ts = $("jDate").value ? new Date($("jDate").value).getTime() : Date.now();
+    trades.push({ id: Date.now(), ts: ts, pair: $("jPair").value, side: $("jSide").value, en: en, ex: ex, lots: lots, pl: pl, note: $("jNote").value.trim() });
+    saveTrades(); renderJournal(); $("jMsg").textContent = t("j_saved");
+    ["jEntry", "jExit", "jLots", "jPL", "jNote", "jDate"].forEach(function (i) { $(i).value = ""; });
+  });
+  $("jBody").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-del]"); if (!b) return;
+    trades = trades.filter(function (x) { return String(x.id) !== b.dataset.del; }); saveTrades(); renderJournal();
+  });
+  $("jClearDemo").addEventListener("click", function () { trades = trades.filter(function (x) { return !x.demo; }); saveTrades(); renderJournal(); });
+  $("jCopy").addEventListener("click", function () {
+    var csv = "date_ist,market,side,entry,exit,lots,pl_usd,note\n" + trades.map(function (x) {
+      return [dstr(x.ts), x.pair, x.side, x.en, x.ex, x.lots, x.pl, '"' + (x.note || "").replace(/"/g, '""') + '"'].join(",");
+    }).join("\n");
+    var btn = this; copyText(csv, function (ok) { var old = btn.textContent; btn.textContent = ok ? t("j_copied") : t("j_copyfail"); setTimeout(function () { btn.textContent = t("j_copy"); }, 1600); });
+  });
+}
+
+/* ---------- IST clock ---------- */
+function two(n) { return String(n).padStart(2, "0"); }
+function tickNews() {
+  var d = new Date(Date.now() + 330 * 60000), days = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"], mon = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+  $("deskClock").textContent = two(d.getUTCHours()) + ":" + two(d.getUTCMinutes()) + ":" + two(d.getUTCSeconds()) + " · " + days[d.getUTCDay()] + " " + d.getUTCDate() + " " + mon[d.getUTCMonth()] + " · IST";
+}
+function wireTV() {
+  toggleSeg($("tvSym"), function (v) { tvSym = v; tvLoad(); });
+  toggleSeg($("tvTf"), function (v) { tvIv = v; tvLoad(); });
+}
+
+/* ---------- boot ---------- */
+function renderAll() { tickNews(); renderSessions(); renderJournal(); renderChecks(); calcSMC(); calcRisk(); }
+function init() {
+  var sl = parseInt(store.get("afx-lang"), 10); if (sl >= 0 && sl <= 2) lang = sl;
+  if (store.get("afx-theme") === "light") document.documentElement.setAttribute("data-theme", "light");
+  loadItems();
+  $("planNote").value = store.get("afx-plan-note") || "";
+  loadTrades(); wireJournal(); wireTV();
+  document.querySelectorAll("[data-lang]").forEach(function (b) { b.addEventListener("click", function () { lang = LANGS.indexOf(b.dataset.lang); applyLang(); }); });
+  $("themeBtn").addEventListener("click", function () { setTheme(document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light"); });
+  $("rMarket").addEventListener("change", loadPreset);
+  ["rBal", "rPct", "rEntry", "rStop", "rTarget", "rContract", "rRate", "rStep", "rMin"].forEach(function (i) { $(i).addEventListener("input", calcRisk); });
+  ["lHigh", "lLow", "lBuf", "fA", "fB", "oHigh", "oLow"].forEach(function (i) { $(i).addEventListener("input", calcSMC); });
+  toggleSeg($("fvgDir"), function (v) { fvgDir = v; calcSMC(); }); toggleSeg($("obDir"), function (v) { obDir = v; calcSMC(); });
+  $("checks").addEventListener("change", function (e) { var n = e.target.dataset.n; if (n === undefined || !items[+n]) return; items[+n].d = e.target.checked; saveItems(); renderChecks(); });
+  $("checks").addEventListener("click", function (e) { var b = e.target.closest("[data-rm]"); if (!b) return; items.splice(+b.dataset.rm, 1); saveItems(); renderChecks(); });
+  $("ckAdd").addEventListener("click", addItem);
+  $("ckNew").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); addItem(); } });
+  $("planNote").addEventListener("input", function () { store.set("afx-plan-note", this.value); });
+  restoreRisk(); loadPreset(); applyLang();
+  $("ffImp").addEventListener("change",function(){renderFF(curList,curLive);}); setInterval(renderSessions, 1000); setInterval(tickNews, 1000); setInterval(tickCd, 1000);
+}
+init();
+</script>
